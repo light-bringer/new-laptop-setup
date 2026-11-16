@@ -1,0 +1,15 @@
+name: goto
+
+on:
+  push:
+    paths: ['tasks/goto.yml', 'tests/goto_test.zsh', '.github/workflows/goto.yml']
+  pull_request:
+    paths: ['tasks/goto.yml', 'tests/goto_test.zsh', '.github/workflows/goto.yml']
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run goto tests
+        run: zsh tests/goto_test.zsh

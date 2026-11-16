@@ -76,6 +76,11 @@
               effective_domain="${hostpart%%:*}"    # domain = up to colon
               input="${hostpart#*:}"                # path after colon
               input="${input%.git}"                 # drop .git suffix
+            # Handle bare host paths: github.com/user/repo (first segment has a dot)
+            elif [[ "$input" == */*/* && "${input%%/*}" == *.* ]]; then
+              effective_domain="${input%%/*}"
+              input="${input#*/}"
+              input="${input%.git}"
             fi
 
             # If no slash, prepend the default user

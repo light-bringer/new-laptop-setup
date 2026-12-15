@@ -1,6 +1,7 @@
 package aws
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -118,5 +119,21 @@ func TestExportStatements_EvalSafe(t *testing.T) {
 	}
 	if strings.Contains(got, "$(") {
 		t.Fatalf("ExportStatements() contains command substitution: %q", got)
+	}
+}
+
+func TestIsExpiredSSOError(t *testing.T) {
+	tests := []struct {
+		msg  string
+		want bool
+	}{
+		{"Error when retrieving token from sso: Token has expired and refresh failed", true},
+		{"failed to refresh cached credentials, refresh cached SSO token failed, unable to refresh SSO token, operation error SSO OIDC: CreateToken, https response error StatusCode: 400, RequestID: x, InvalidGrantException:", true},
+		{"operation error STS: GetCallerIdentity, AccessDenied", false},
+	}
+	for _, tt := range tests {
+		if got := isExpiredSSOError(errors.New(tt.msg)); got != tt.want {
+			t.Errorf("isExpiredSSOError(%q) = %v, want %v", tt.msg, got, tt.want)
+		}
 	}
 }

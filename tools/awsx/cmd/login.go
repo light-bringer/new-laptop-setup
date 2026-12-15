@@ -11,6 +11,7 @@ import (
 func init() {
 	loginCmd.Args = cobra.ExactArgs(1)
 	loginCmd.RunE = runLogin
+	loginCmd.Flags().Bool("browser", false, "use the browser loopback (PKCE) flow instead of device code")
 }
 
 func runLogin(cmd *cobra.Command, args []string) error {
@@ -26,7 +27,13 @@ func runLogin(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("aws CLI not found in PATH. Install: brew install awscli")
 	}
 
-	awsCmd := exec.Command(awsBin, "sso", "login", "--profile", resolved.AWSProfileName)
+	// Device code is the default: the PKCE loopback callback to 127.0.0.1
+	// returns HTTP 400 after Okta for the NETSCOUT Identity Center.
+	awsArgs := []string{"sso", "login", "--profile", resolved.AWSProfileName}
+	if useBrowser, _ := cmd.Flags().GetBool("browser"); !useBrowser {
+		awsArgs = append(awsArgs, "--use-device-code")
+	}
+	awsCmd := exec.Command(awsBin, awsArgs...)
 	awsCmd.Stdin = os.Stdin
 	awsCmd.Stdout = os.Stdout
 	awsCmd.Stderr = os.Stderr

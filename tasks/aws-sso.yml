@@ -20,7 +20,7 @@
         marker: "# {mark} ANSIBLE MANAGED BLOCK - NETSCOUT Identity Center SSO Session"
         block: |
           [sso-session netscout-idc]
-          sso_start_url = https://d-906675d9a9.awsapps.com/start
+          sso_start_url = https://ssoins-7223d1db663f33f4.portal.us-east-1.app.aws
           sso_region = us-east-1
           sso_registration_scopes = sso:account:access
 
@@ -28,7 +28,7 @@
       ansible.builtin.pause:
         prompt: |
           === AWS SSO Profile Setup ===
-          Visit https://d-906675d9a9.awsapps.com/start to find your account ID and role.
+          Visit https://ssoins-7223d1db663f33f4.portal.us-east-1.app.aws to find your account ID and role.
 
           Enter a name for this AWS CLI profile
           (e.g., nonprod-poweruseraccess, or press Enter for 'nonprod')
@@ -89,7 +89,7 @@
 
     - name: Initiate AWS SSO browser login
       ansible.builtin.command:
-        cmd: aws sso login --sso-session netscout-idc
+        cmd: aws sso login --sso-session netscout-idc --use-device-code
       register: aws_sso_login
       changed_when: true
 

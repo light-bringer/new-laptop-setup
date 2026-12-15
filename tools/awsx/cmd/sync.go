@@ -168,6 +168,7 @@ func removeExistingManagedBlocks(content string, pairs []ssopkg.AccountRole) str
 		line := scanner.Text()
 		if strings.HasPrefix(line, "# BEGIN ANSIBLE MANAGED BLOCK - AWS Profile ") {
 			profileName := strings.TrimPrefix(line, "# BEGIN ANSIBLE MANAGED BLOCK - AWS Profile ")
+			inBlock = false
 			for _, p := range pairs {
 				if ssopkg.ProfileName(p.AccountName, p.RoleName) == profileName {
 					inBlock = true
@@ -178,13 +179,18 @@ func removeExistingManagedBlocks(content string, pairs []ssopkg.AccountRole) str
 				continue
 			}
 		}
-		if inBlock && strings.TrimSpace(line) == "# END ANSIBLE MANAGED BLOCK" {
+		// Ansible writes "# END ANSIBLE MANAGED BLOCK - AWS Profile <name>";
+		// awsx writes the bare form. Both terminate a block.
+		if inBlock && strings.HasPrefix(strings.TrimSpace(line), "# END ANSIBLE MANAGED BLOCK") {
 			inBlock = false
 			continue
 		}
 		if !inBlock {
 			out.WriteString(line + "\n")
 		}
+	}
+	if err := scanner.Err(); err != nil || inBlock {
+		return content
 	}
 	return out.String()
 }

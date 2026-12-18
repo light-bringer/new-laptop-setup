@@ -89,7 +89,7 @@
 
     - name: Initiate AWS SSO browser login
       ansible.builtin.command:
-        cmd: aws sso login --sso-session netscout-idc --use-device-code
+        cmd: aws sso login --sso-session netscout-idc
       register: aws_sso_login
       changed_when: true
 

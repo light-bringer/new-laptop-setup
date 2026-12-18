@@ -91,7 +91,8 @@ func ExportStatements(creds Credentials) string {
 
 func isExpiredSSOError(err error) bool {
 	msg := strings.ToLower(err.Error())
-	// InvalidGrantException: the cached refresh token was revoked or issued
-	// by a different client registration; only a fresh login fixes it.
-	return strings.Contains(msg, "sso") && (strings.Contains(msg, "expired") || strings.Contains(msg, "invalidgrantexception"))
+	// InvalidGrantException / InvalidRequestException from SSO OIDC CreateToken:
+	// the cached refresh token was revoked, expired, or issued by a mismatched
+	// client registration; only a fresh login fixes it.
+	return strings.Contains(msg, "sso") && (strings.Contains(msg, "expired") || strings.Contains(msg, "invalidgrantexception") || strings.Contains(msg, "invalidrequestexception"))
 }

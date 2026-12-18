@@ -129,6 +129,7 @@ func TestIsExpiredSSOError(t *testing.T) {
 	}{
 		{"Error when retrieving token from sso: Token has expired and refresh failed", true},
 		{"failed to refresh cached credentials, refresh cached SSO token failed, unable to refresh SSO token, operation error SSO OIDC: CreateToken, https response error StatusCode: 400, RequestID: x, InvalidGrantException:", true},
+		{"failed to refresh cached credentials, refresh cached SSO token failed, unable to refresh SSO token, operation error SSO OIDC: CreateToken, https response error StatusCode: 400, RequestID: x, InvalidRequestException:", true},
 		{"operation error STS: GetCallerIdentity, AccessDenied", false},
 	}
 	for _, tt := range tests {
